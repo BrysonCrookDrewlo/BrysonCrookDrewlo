@@ -1,48 +1,29 @@
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg?v=12">
-  <img alt="Bryson Crook, Software Engineer at Drewlo Holdings. AI, 3D and full-stack. B.Eng., Western University, 2025." src="assets/banner-light.svg?v=12" width="100%">
+  <source media="(max-width: 767px)" srcset="assets/blank.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg?v=4397fd3e">
+  <img alt="Bryson Crook. Software Engineer at Drewlo Holdings. AI, automation and software for property management and construction." src="assets/header-light.svg?v=ff0fa5f5" width="100%">
 </picture>
 <picture>
-  <source media="(min-width: 601px)" srcset="assets/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-narrow-dark.svg?v=12">
-  <img alt="" src="assets/banner-narrow-light.svg?v=12" width="100%">
+  <source media="(min-width: 768px)" srcset="assets/blank.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-narrow-dark.svg?v=1841afef">
+  <img alt="" src="assets/header-narrow-light.svg?v=4a3ffcaf" width="100%">
 </picture>
 
-I build internal AI software for **Drewlo Holdings**, a property management and construction company: self-hosted models, 3D from photos, and the web apps around them. Most of it lives in private repositories.
+I build software for **Drewlo Holdings**, a property management and construction company: AI, automation and the internal tools our teams rely on. Most of my work lives in private repositories.
 
-**Focus for 2026:** bringing self-hosted AI into everyday operations.
+### What I do
 
-## What I work on
+- **Applied AI** &nbsp;Bringing AI into everyday work, running on our own infrastructure wherever possible.
+- **Automation** &nbsp;Taking repetitive tasks off people's plates.
+- **Data and reporting** &nbsp;Turning business data into clear, useful information.
+- **Internal tools** &nbsp;Software built around how our teams actually work.
 
-<picture>
-  <source media="(max-width: 600px)" srcset="assets/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/cards-dark.svg?v=12">
-  <img alt="Self-hosted AI: speech recognition and language models served on our own GPU. 3D and computer vision: photogrammetry, AI-drawn CAD solids and mesh repair for 3D printing. Search and retrieval: hybrid search with reranking, and answers that stream with their sources. Processing pipelines: gPU job queues with retries, from raw recordings and photos to results. Full-stack apps: react and Next.js front ends on FastAPI, with Microsoft sign-in. Reliability and security: prompt-injection defences, no silent fallbacks, locked-down deployments." src="assets/cards-light.svg?v=12" width="100%">
-</picture>
-<picture>
-  <source media="(min-width: 601px)" srcset="assets/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/cards-narrow-dark.svg?v=12">
-  <img alt="" src="assets/cards-narrow-light.svg?v=12" width="100%">
-</picture>
+### How I work
 
-## How I work
+- **Data stays in-house** wherever it can.
+- **Built around the people** who use it.
+- **Failures are loud,** never silent.
 
-- **Data stays in-house where it can.** Models run on our own GPUs unless a task genuinely needs an outside service.
-- **Every answer cites its source.** A claim that can't point to where it came from isn't shown.
-- **Failures are loud.** A broken dependency raises an error instead of falling back silently.
+<samp>Python · TypeScript · SQL · React · Next.js · FastAPI · PostgreSQL · SQL Server · Docker · CUDA · Azure</samp>
 
-## Stack
-
-<picture>
-  <source media="(max-width: 600px)" srcset="assets/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg?v=12">
-  <img alt="Languages: Python, TypeScript, SQL. Backend and data: FastAPI, PostgreSQL. Frontend: React, Next.js, TanStack, Tailwind CSS, Three.js. AI and 3D: Claude, Hugging Face, OpenCV. Infrastructure: Docker, NVIDIA CUDA, Linux." src="assets/stack-light.svg?v=12" width="100%">
-</picture>
-<picture>
-  <source media="(min-width: 601px)" srcset="assets/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-narrow-dark.svg?v=12">
-  <img alt="" src="assets/stack-narrow-light.svg?v=12" width="100%">
-</picture>
-
-Reach me at [bcrook@drewloholdings.com](mailto:bcrook@drewloholdings.com).
+<sub>B.Eng., Western University, 2025 &nbsp;·&nbsp; <a href="mailto:bcrook@drewloholdings.com">bcrook@drewloholdings.com</a></sub>
