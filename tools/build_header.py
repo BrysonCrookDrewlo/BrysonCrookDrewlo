@@ -7,6 +7,7 @@ outlined paths so the header looks identical on every OS.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = Path(__file__).resolve().parent / "fonts"
+ART = Path(__file__).resolve().parent / "art"  # generated backgrounds
 
 EYEBROW = "Software Engineer  ·  Drewlo Holdings"
 NAME = "Bryson Crook"
@@ -149,21 +151,16 @@ def build(variant: str, theme: str) -> str:
     if cy + ch + 56 > H:
         raise SystemExit(f"{variant}: chips overflow ({cy + ch} > {H - 56})")
 
-    g = T["glows"]
-    if variant == "wide":
-        blobs = [(980, 90, 200, g[0]), (1190, 340, 180, g[1]), (760, 400, 160, g[2])]
-    else:
-        blobs = [(520, 40, 170, g[0]), (640, 560, 170, g[1]), (300, 640, 150, g[2])]
-    glow = "".join(
-        f'<g class="d d{i + 1}"><circle cx="{bx}" cy="{by}" r="{r}" fill="{c}"/></g>'
-        for i, (bx, by, r, c) in enumerate(blobs)
+    art = base64.b64encode((ART / f"aurora-{theme}.jpg").read_bytes()).decode()
+    # wide: image fills the band; narrow: crop to the light, right-aligned
+    glow = (
+        f'<g class="d"><image width="{W}" height="{H}" preserveAspectRatio="xMaxYMid slice" '
+        f'href="data:image/jpeg;base64,{art}"/></g>'
+        f'<rect width="{W}" height="{H}" fill="url(#s)"/>'
     )
     style = (
-        ".d{transform-box:view-box;animation:20s ease-in-out infinite alternate}"
-        ".d1{animation-name:m1}.d2{animation-name:m2;animation-duration:24s}.d3{animation-name:m3;animation-duration:18s}"
-        "@keyframes m1{to{transform:translate(-90px,50px)}}"
-        "@keyframes m2{to{transform:translate(-70px,-60px)}}"
-        "@keyframes m3{to{transform:translate(110px,-30px)}}"
+        ".d{transform-box:view-box;transform-origin:70% 50%;animation:dr 28s ease-in-out infinite alternate}"
+        "@keyframes dr{to{transform:scale(1.07) translate(-18px,6px)}}"
         ".f{animation:in .7s cubic-bezier(.2,.7,.2,1) both}"
         ".f1{animation-delay:.05s}.f2{animation-delay:.15s}.f3{animation-delay:.3s}.f4{animation-delay:.45s}"
         "@keyframes in{from{opacity:0;transform:translateY(10px)}}"
@@ -173,16 +170,16 @@ def build(variant: str, theme: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">'
         f"<title>{NAME}</title><style>{style}</style><defs>{defs}"
-        f'<filter id="b" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="{70 if variant == "wide" else 60}"/></filter>'
+        f'<linearGradient id="s" x2="1" y2="{0 if variant == "wide" else 1}">'
+        f'<stop offset="0" stop-color="{T["bg"]}" stop-opacity="{.6 if variant == "wide" else .9}"/>'
+        f'<stop offset="{.45 if variant == "wide" else .6}" stop-color="{T["bg"]}" stop-opacity="{.25 if variant == "wide" else .55}"/>'
+        f'<stop offset="1" stop-color="{T["bg"]}" stop-opacity="0"/></linearGradient>'
         f'<clipPath id="c"><rect width="{W}" height="{H}" rx="20"/></clipPath>'
-        '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>'
-        '<feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0"/></filter>'
         f'<linearGradient id="h" x2="1"><stop offset="0" stop-color="{T["edge"]}" stop-opacity="0"/>'
         f'<stop offset=".5" stop-color="{T["edge"]}" stop-opacity=".35"/>'
         f'<stop offset="1" stop-color="{T["edge"]}" stop-opacity="0"/></linearGradient></defs>'
         f'<g clip-path="url(#c)"><rect width="{W}" height="{H}" fill="{T["bg"]}"/>'
-        f'<g filter="url(#b)" opacity="{T["glow_op"]}">{glow}</g>'
-        f'<rect width="{W}" height="{H}" filter="url(#n)" opacity="{0.07 if theme == "dark" else 0.05}"/>'
+        f"{glow}"
         f'<path d="M80 1H{W - 80}" stroke="url(#h)" stroke-width="1.5"/></g>'
         f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="20" fill="none" stroke="{T["edge"]}" '
         f'stroke-opacity="{T["edge_op"]}"/>{"".join(s.parts)}</svg>\n'

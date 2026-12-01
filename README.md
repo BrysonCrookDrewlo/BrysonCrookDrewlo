@@ -1,12 +1,12 @@
 <picture>
   <source media="(max-width: 767px)" srcset="assets/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg?v=4397fd3e">
-  <img alt="Bryson Crook. Software Engineer at Drewlo Holdings. AI, automation and software for property management and construction." src="assets/header-light.svg?v=ff0fa5f5" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg?v=19e9802d">
+  <img alt="Bryson Crook. Software Engineer at Drewlo Holdings. AI, automation and software for property management and construction." src="assets/header-light.svg?v=f3c4ee9e" width="100%">
 </picture>
 <picture>
   <source media="(min-width: 768px)" srcset="assets/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/header-narrow-dark.svg?v=1841afef">
-  <img alt="" src="assets/header-narrow-light.svg?v=4a3ffcaf" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-narrow-dark.svg?v=c8bde8d2">
+  <img alt="" src="assets/header-narrow-light.svg?v=6c856858" width="100%">
 </picture>
 
 I build software for **Drewlo Holdings**, a property management and construction company: AI, automation and the internal tools our teams rely on. Most of my work lives in private repositories.
