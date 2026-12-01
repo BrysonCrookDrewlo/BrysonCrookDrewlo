@@ -12,7 +12,9 @@ import json
 import os
 import urllib.request
 
-from aurora import ASSETS, MEDIUM, REGULAR, THEMES, Svg, section_head, width
+from datetime import date
+
+from aurora import ASSETS, MEDIUM, REGULAR, THEMES, Svg, glass_card, section_head, width
 
 LOGIN = "BrysonCrookDrewlo"
 QUERY = """query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{
@@ -46,38 +48,59 @@ def build(cal: dict, variant: str, theme: str) -> str:
     wide = variant == "wide"
     W = 1280 if wide else 640
     s = Svg(W)
-    y = section_head(s, T, variant, "04", "Activity", "A year of work")
+    y = section_head(s, T, variant, "04", "Activity", "A year of work", note="Updated daily")
     weeks = cal["weeks"] if wide else cal["weeks"][-26:]
     counts = sorted(d["contributionCount"] for w in weeks for d in w["contributionDays"] if d["contributionCount"])
     cuts = [counts[int(len(counts) * q)] for q in (0.25, 0.5, 0.75)] if counts else [0, 0, 0]
-    gap = 5
-    cell = (W - gap * (len(weeks) - 1)) / len(weeks)
-    cell = min(cell, 22)
-    gx = W - (cell * len(weeks) + gap * (len(weeks) - 1))  # right-align so today sits at the edge
+    pad = 32 if wide else 24
+    msz, tsz = (13, 16) if wide else (18, 20)
+    gap = 4 if wide else 5
+    inner = W - 2 * pad
+    cell = (inner - gap * (len(weeks) - 1)) / len(weeks)
+    grid_y = y + pad + MEDIUM.cap * msz + 14
+    grid_h = 7 * cell + 6 * gap
+    cap_y = grid_y + grid_h + 22
+    H = cap_y + MEDIUM.cap * tsz + pad - y
+    glass_card(s, T, 0, y, W, H)
+    today = weeks[-1]["contributionDays"][-1]["date"]
+    last_month = None
     for wi, w in enumerate(weeks):
+        x = pad + wi * (cell + gap)
+        first = w["contributionDays"][0]["date"]
+        month = first[5:7]
+        if month != last_month and wi < len(weeks) - 2:
+            if last_month is not None or int(first[8:10]) <= 7:
+                name = date.fromisoformat(first).strftime("%b")
+                s.text(MEDIUM, msz, x, y + pad, name, T["muted"])
+            last_month = month
         for d in w["contributionDays"]:
-            di = int(__import__("datetime").date.fromisoformat(d["date"]).isoweekday()) % 7
+            di = date.fromisoformat(d["date"]).isoweekday() % 7
             lv = level(d["contributionCount"], cuts)
-            s.parts.append(
-                f'<rect x="{gx + wi * (cell + gap):.1f}" y="{y + di * (cell + gap):.1f}" width="{cell:.1f}" '
-                f'height="{cell:.1f}" rx="{cell * .25:.1f}" fill="{T["heat"][lv]}"/>'
-            )
-    y += 7 * cell + 6 * gap + (24 if wide else 28)
-    tsz = 16 if wide else 22
+            cy = grid_y + di * (cell + gap)
+            s.parts.append(f'<rect x="{x:.1f}" y="{cy:.1f}" width="{cell:.1f}" height="{cell:.1f}" '
+                           f'rx="{cell * .25:.1f}" fill="{T["heat"][lv]}"/>')
+            if d["date"] == today:
+                s.parts.append(f'<rect class="p" x="{x - 2.5:.1f}" y="{cy - 2.5:.1f}" width="{cell + 5:.1f}" '
+                               f'height="{cell + 5:.1f}" rx="{cell * .3:.1f}" fill="none" stroke="{T["accent"]}" '
+                               'stroke-width="1.5"/>')
+    s.css += ".p{animation:pu 2.4s ease-in-out infinite}@keyframes pu{50%{opacity:.3}}"
     total = cal["totalContributions"]
     caption = (f"{total:,} contributions in the last year, including private work." if wide
                else f"{total:,} contributions in the last year")
-    s.text(REGULAR, tsz, 0, y, caption, T["muted"])
-    lw = sum(1 for _ in range(5)) * (tsz + 4)
-    lx = W - lw - width(MEDIUM, tsz, "Less") - width(MEDIUM, tsz, "More") - 24
+    if width(REGULAR, tsz, caption) > inner:
+        raise SystemExit(f"{variant}: caption does not fit")
+    s.text(REGULAR, tsz, pad, cap_y, caption, T["muted"])
     if wide:
-        s.text(MEDIUM, tsz, lx, y, "Less", T["muted"])
+        sw = tsz - 2
+        legend_w = width(MEDIUM, tsz, "Less") + 10 + 5 * (sw + 4) + 6 + width(MEDIUM, tsz, "More")
+        lx = W - pad - legend_w
+        s.text(MEDIUM, tsz, lx, cap_y, "Less", T["muted"])
         bx = lx + width(MEDIUM, tsz, "Less") + 10
         for i, c in enumerate(T["heat"]):
-            s.parts.append(f'<rect x="{bx + i * (tsz + 4):.1f}" y="{y - 1:.1f}" width="{tsz}" height="{tsz}" '
-                           f'rx="{tsz * .25:.1f}" fill="{c}"/>')
-        s.text(MEDIUM, tsz, bx + lw + 6, y, "More", T["muted"])
-    return s.render(y + tsz + 8, "Activity")
+            s.parts.append(f'<rect x="{bx + i * (sw + 4):.1f}" y="{cap_y - 2:.1f}" width="{sw}" height="{sw}" '
+                           f'rx="{sw * .25:.1f}" fill="{c}"/>')
+        s.text(MEDIUM, tsz, bx + 5 * (sw + 4) + 6, cap_y, "More", T["muted"])
+    return s.render(y + H + 4, "Activity")
 
 
 def main() -> None:
